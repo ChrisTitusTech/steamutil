@@ -1,119 +1,69 @@
+<div align="center">
+
 # Steamutil
 
-A SteamOS and Steam Deck terminal toolbox built on the [Linutil](https://github.com/ChrisTitusTech/linutil) Rust TUI architecture.
+**A simple terminal toolbox for Steam Deck and SteamOS.**
 
-Steamutil compiles your SteamOS-specific shell scripts and TOML tab metadata directly into a single self-contained binary with live script preview, task flags, confirmation prompts, multi-select queuing, and interactive PTY execution.
+Built on [Linutil](https://github.com/ChrisTitusTech/linutil). Every script is tailored for SteamOS so your setups survive system updates.
 
-## Quick start (on Steam Deck / SteamOS)
+![Steamutil running on SteamOS](assets/screenshot.png)
 
-Run directly from source in Konsole or over SSH:
+</div>
+
+## Quick start
+
+Open **Konsole** in Desktop Mode (or connect over SSH), then run:
 
 ```bash
+git clone https://github.com/ChrisTitusTech/steamutil.git
+cd steamutil
 ./start.sh
 ```
 
-Or build and run with Cargo:
+> **Tip:** Before running privileged scripts, set a password for your `deck` account once by running `passwd` in Konsole.
 
-```bash
-cargo run --package steamutil_tui --bin steamutil
-```
+## What's inside
 
-Build a release binary:
+- **System Setup**: Install Homebrew, `gcc`, `make`, `cmake`, `pkgconf`, and `uv` with persistent boot/shell `PATH` settings, plus a read-only SteamOS system info check.
+- **Applications Setup**, **Gaming**, and **Utilities**: Clean starter tabs ready for your SteamOS scripts.
 
-```bash
-cargo build --release --package steamutil_tui --bin steamutil
-```
+Every script can be previewed before you run it, and Steamutil asks for confirmation first. See the [catalog walkthrough](docs/walkthrough.md) for the full list.
 
-## Project layout
-
-- `core/` (`steamutil_core`): Menu data model, TOML catalog loader, precondition evaluator, config parser, and compile-time embedded script extraction.
-- `core/tabs/`: Ordered tabs (`tabs.toml`), SteamOS shared shell helpers (`common-script.sh`, `common-service-script.sh`), and your SteamOS setup scripts.
-- `tui/` (`steamutil_tui`, binary `steamutil`): Ratatui terminal interface, CLI, search, syntax-highlighted script preview, confirmation prompts, and PTY runner.
-- `xtask/`: Repository automation (`cargo xtask docgen` generates `docs/walkthrough.md`).
-
-## Adding your own SteamOS scripts
-
-1. Drop your script into one of the tab directories under `core/tabs/`:
-   - `core/tabs/system-setup/`
-   - `core/tabs/applications-setup/`
-   - `core/tabs/gaming/`
-   - `core/tabs/utils/`
-   (Or add a new tab directory and list it in `core/tabs/tabs.toml`.)
-2. Source the SteamOS shared helpers at the top of your script:
-
-   ```sh
-   #!/bin/sh -e
-
-   . ../common-script.sh
-
-   checkEnv
-   # Optional: requireSteamOS
-   # Optional: checkFlatpak
-   # Optional: checkSudoPassword
-   # Optional: disableReadOnly / enableReadOnly
-   ```
-
-3. Register the script in that tab's `tab_data.toml`:
-
-   ```toml
-   [[data]]
-   name = "My SteamOS Setup"
-   description = "Short description shown in the Details pane."
-   script = "my-steamos-setup.sh"
-   task_list = "FM"
-   multi_select = true
-   ```
-
-4. Validate and regenerate the catalog walkthrough:
-
-   ```bash
-   shellcheck core/tabs/system-setup/my-steamos-setup.sh
-   cargo test --workspace
-   cargo xtask docgen
-   ```
-
-## SteamOS helper functions (`core/tabs/common-script.sh`)
-
-- `checkEnv`: Detects architecture (`ARCH`), SteamOS details (`DTYPE`, `IS_STEAMOS`, `IS_STEAMDECK`, `STEAMOS_VERSION`, `STEAMOS_VARIANT`, `READONLY_AVAILABLE`, `FLATPAK_AVAILABLE`), privilege escalation (`ESCALATION_TOOL`), and superuser group (`SUGROUP`).
-- `requireSteamOS`: Fails clearly if run outside SteamOS.
-- `checkSudoPassword`: Detects if the `deck` user has not yet set a password with `passwd`.
-- `isReadOnlyEnabled`, `disableReadOnly`, `enableReadOnly`: Safely manage `steamos-readonly` when rootfs modification is unavoidable.
-- `checkFlatpak`: Verifies Flatpak and ensures the Flathub remote is configured.
-- `readMenuChoice` / `invalidChoice`: Integrates interactive script menus with the Steamutil TUI.
-
-User-level systemd helpers (`enableUserService`, `startAndEnableUserService`, etc.) are available in `core/tabs/common-service-script.sh`.
-
-## CLI options
-
-| Option | Description |
-| --- | --- |
-| `-c`, `--config <CONFIG>` | Path to a TOML automation config file |
-| `-t`, `--theme <THEME>` | Theme: `default`, `compatible`, `nord`, `tokyo-night`, `one-dark`, `monochrome`, `lucent-orng`, `github`, `material`, `flexoki` |
-| `-y`, `--skip-confirmation` | Skip confirmation prompts before running commands |
-| `-u`, `--override-validation` | Show all entries, ignoring preconditions (unsafe) |
-| `-s`, `--size-bypass` | Bypass minimum terminal size check (90x25) |
-| `-m`, `--mouse` | Enable mouse support |
-| `-r`, `--bypass-root` | Bypass the root user warning |
-| `-h`, `--help` | Print help |
-
-## Keyboard shortcuts
+## Controls
 
 | Keys | Action |
 | --- | --- |
-| `Up`/`Down` or `k`/`j` | Move selection |
-| `Enter` / `Right` | Open category or run command |
-| `Esc` / `Left` / `h` | Parent directory |
-| `Tab` / `Shift+Tab` | Switch category tab |
-| `1`-`9` | Jump to category tab |
-| `/` | Search across all tabs |
+| `Up`/`Down` or `j`/`k` | Move selection |
+| `Enter` / `Right` | Open folder or run script |
+| `Esc` / `Left` / `h` | Go back |
+| `Tab` / `Shift+Tab` | Switch tabs (`1`-`4` jump directly) |
+| `/` | Search all scripts |
 | `p` | Preview script source |
-| `d` | Show full command description |
-| `v` | Toggle multi-select mode (`Space` to queue) |
+| `d` | Read full description |
+| `v` | Multi-select mode (`Space` to queue) |
 | `t` | Cycle color theme |
-| `s` | Toggle background starfield |
-| `?` | Help overlay |
+| `l` | Save output log after a script finishes |
+| `?` | Full help |
 | `q` / `Ctrl+C` | Quit |
+
+## Useful flags
+
+```bash
+./start.sh --help
+```
+
+| Flag | What it does |
+| --- | --- |
+| `-t, --theme <THEME>` | Start with a specific theme (`default`, `compatible`, `nord`, `tokyo-night`, `one-dark`, `monochrome`, `lucent-orng`, `github`, `material`, `flexoki`) |
+| `-c, --config <FILE>` | Run a saved TOML config file |
+| `-y, --skip-confirmation` | Skip confirmation prompts |
+| `-s, --size-bypass` | Run in smaller terminal windows (below 90x25) |
+| `-m, --mouse` | Enable mouse clicks and scrolling |
+
+## Adding your own scripts
+
+Scripts live under `core/tabs/` and are registered in each tab's `tab_data.toml`. See [SPEC.md](SPEC.md) and [AGENTS.md](AGENTS.md) for conventions and validation commands.
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
