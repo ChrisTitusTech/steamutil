@@ -10,7 +10,7 @@ check() {
     message=$2
 
     if [ "$exit_code" -ne 0 ]; then
-        printf '%sERROR: %s%s\n' "$red" "$message" "$rc"
+        printf '%sERROR: %s%s\n' "$red" "$message" "$rc" >&2
         exit 1
     fi
 
@@ -42,16 +42,20 @@ findArch() {
 
 getUrl() {
     case "${arch}" in
-        x86_64) echo "https://github.com/ChrisTitusTech/steamutil/releases/latest/download/steamutil" ;;
-        *) echo "https://github.com/ChrisTitusTech/steamutil/releases/latest/download/steamutil-${arch}" ;;
+        x86_64) printf "%s\n" "https://github.com/ChrisTitusTech/steamutil/releases/latest/download/steamutil" ;;
+        *) check 1 "Prebuilt releases are currently published for x86_64 only." ;;
     esac
 }
 
 findArch
+url=$(getUrl)
 temp_file=$(mktemp)
 check $? "Creating the temporary file"
+trap 'rm -f "$temp_file"' EXIT
+trap 'rm -f "$temp_file"; exit 130' INT
+trap 'rm -f "$temp_file"; exit 143' TERM
 
-curl -fsL "$(getUrl)" -o "$temp_file"
+curl -fsL "$url" -o "$temp_file"
 check $? "Downloading steamutil"
 
 chmod +x "$temp_file"

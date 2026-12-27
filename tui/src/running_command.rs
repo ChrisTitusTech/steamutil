@@ -294,6 +294,10 @@ pub static TERMINAL_UPDATED: AtomicBool = AtomicBool::new(true);
 /// The exit status of `invalidChoice` in common-script.sh.
 const INVALID_CHOICE_STATUS: u32 = 64;
 
+fn shell_quote(value: &str) -> String {
+    format!("'{}'", value.replace('\'', "'\\''"))
+}
+
 // Keeps the last failing status, so that an invalid choice is reported as such.
 fn batch_script(commands: &[&Command]) -> String {
     let mut script = String::new();
@@ -301,22 +305,25 @@ fn batch_script(commands: &[&Command]) -> String {
         match command {
             // A separate shell isolates `exit` and preserves `set -e`: putting
             // a subshell directly before `||` disables errexit inside it.
-            Command::Raw(prompt) => {
-                let quoted_prompt = prompt.replace('\'', "'\\''");
-                script.push_str(&format!("sh -c '{quoted_prompt}' || steamutil_failed=$?\n"))
-            }
+            Command::Raw(prompt) => script.push_str(&format!(
+                "sh -c {} || steamutil_failed=$?\n",
+                shell_quote(prompt)
+            )),
             Command::LocalFile {
                 executable,
                 args,
                 file,
             } => {
                 if let Some(parent_directory) = file.parent() {
-                    script.push_str(&format!("cd {} && ", parent_directory.display()));
+                    script.push_str(&format!(
+                        "cd {} && ",
+                        shell_quote(&parent_directory.to_string_lossy())
+                    ));
                 }
-                script.push_str(executable);
+                script.push_str(&shell_quote(executable));
                 for arg in args {
                     script.push(' ');
-                    script.push_str(arg);
+                    script.push_str(&shell_quote(arg));
                 }
                 script.push_str(" || steamutil_failed=$?\n");
             }

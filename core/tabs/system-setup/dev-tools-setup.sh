@@ -37,6 +37,10 @@ prepareBrewPrefix() {
     checkSudoPassword
     "$ESCALATION_TOOL" mkdir -p "$BREW_PREFIX"
     "$ESCALATION_TOOL" chown -R "$(id -un):$(id -gn)" "$BREW_PREFIX"
+    # Drop cached sudo credentials before running the upstream Homebrew installer.
+    if [ "$ESCALATION_TOOL" = "sudo" ]; then
+        sudo -k >/dev/null 2>&1 || true
+    fi
 }
 
 installHomebrew() {
@@ -47,6 +51,8 @@ installHomebrew() {
         printf "%b\n" "${YELLOW}Installing Homebrew into ${BREW_PREFIX}...${RC}"
         TMP_DIR=$(mktemp -d)
         brew_installer="${TMP_DIR}/homebrew-install.sh"
+        # Homebrew's official Linux installer is a rolling script without a static checksum.
+        # Non-interactive mode installs into the pre-created user-owned $BREW_PREFIX.
         curl -fsSL "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh" -o "$brew_installer"
         NONINTERACTIVE=1 /bin/bash "$brew_installer"
     fi
@@ -73,8 +79,10 @@ installBuildTools() {
 
     if [ -n "$MISSING_FORMULAE" ]; then
         printf "%b\n" "${YELLOW}Installing user-space build tools via Homebrew:${MISSING_FORMULAE}${RC}"
+        # Homebrew 7+ prompts in a TTY when formulae pull dependencies;
+        # Steamutil already confirmed execution, so skip the nested prompt.
         # shellcheck disable=SC2086
-        brew install $MISSING_FORMULAE
+        HOMEBREW_NO_ASK=1 brew install $MISSING_FORMULAE
     else
         printf "%b\n" "${GREEN}Core Homebrew build tools (${BUILD_FORMULAE}) are already installed.${RC}"
     fi
@@ -84,17 +92,10 @@ installUv() {
     if [ -x "${HOME}/.local/bin/uv" ] || command_exists uv; then
         printf "%b\n" "${GREEN}uv is already installed.${RC}"
     else
-        printf "%b\n" "${YELLOW}Installing uv into ${HOME}/.local/bin...${RC}"
-        if [ -z "$TMP_DIR" ]; then
-            TMP_DIR=$(mktemp -d)
-        fi
-        uv_installer="${TMP_DIR}/uv-install.sh"
-        curl -LsSf "https://astral.sh/uv/install.sh" -o "$uv_installer"
-        UV_NO_MODIFY_PATH=1 sh "$uv_installer"
+        # Install via Homebrew so bottle SHA-256 verification is handled automatically.
+        printf "%b\n" "${YELLOW}Installing uv via Homebrew...${RC}"
+        HOMEBREW_NO_ASK=1 brew install uv
     fi
-
-    PATH="${HOME}/.local/bin:${PATH}"
-    export PATH
 
     if ! command_exists uv; then
         printf "%b\n" "${RED}uv installation completed but 'uv' was not found on PATH.${RC}"
@@ -139,25 +140,24 @@ if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
     esac
 fi
 
-if ! command -v cc >/dev/null 2>&1; then
-    for _steamutil_gcc in /home/linuxbrew/.linuxbrew/opt/gcc/bin/gcc-[0-9]*; do
-        if [ -x "$_steamutil_gcc" ]; then
-            [ -z "${CC:-}" ] && export CC="$_steamutil_gcc"
-            case "$(uname -m)" in
-                x86_64|amd64)
-                    [ -z "${CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER:-}" ] && export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$_steamutil_gcc"
-                    ;;
-                aarch64|arm64)
-                    [ -z "${CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER:-}" ] && export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$_steamutil_gcc"
-                    ;;
-            esac
-        fi
-    done
-    for _steamutil_gxx in /home/linuxbrew/.linuxbrew/opt/gcc/bin/g++-[0-9]*; do
-        if [ -x "$_steamutil_gxx" ]; then
-            [ -z "${CXX:-}" ] && export CXX="$_steamutil_gxx"
-        fi
-    done
+if ! command -v cc >/dev/null 2>&1 && [ -d /home/linuxbrew/.linuxbrew/opt/gcc/bin ]; then
+    # Use find instead of a bare glob so zsh NOMATCH never aborts profile sourcing.
+    _steamutil_gcc=$(find /home/linuxbrew/.linuxbrew/opt/gcc/bin -maxdepth 1 -type f -name 'gcc-[0-9]*' 2>/dev/null | sort -V | tail -n 1)
+    if [ -n "$_steamutil_gcc" ] && [ -x "$_steamutil_gcc" ]; then
+        [ -z "${CC:-}" ] && export CC="$_steamutil_gcc"
+        case "$(uname -m)" in
+            x86_64|amd64)
+                [ -z "${CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER:-}" ] && export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$_steamutil_gcc"
+                ;;
+            aarch64|arm64)
+                [ -z "${CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER:-}" ] && export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$_steamutil_gcc"
+                ;;
+        esac
+    fi
+    _steamutil_gxx=$(find /home/linuxbrew/.linuxbrew/opt/gcc/bin -maxdepth 1 -type f -name 'g++-[0-9]*' 2>/dev/null | sort -V | tail -n 1)
+    if [ -n "$_steamutil_gxx" ] && [ -x "$_steamutil_gxx" ]; then
+        [ -z "${CXX:-}" ] && export CXX="$_steamutil_gxx"
+    fi
     unset _steamutil_gcc _steamutil_gxx
 fi
 EOF
@@ -192,9 +192,50 @@ writeSystemdEnvironment() {
 
     printf "%b\n" "${CYAN}Wrote boot environment ${ENV_D_FILE}${RC}"
 
-    # Refresh the running user systemd manager environment when available
+    # Refresh the running user systemd manager environment without polluting
+    # it with ephemeral PATH entries (e.g. AppImage mounts or tool shims).
     if command_exists systemctl && [ -d /run/systemd/system ]; then
-        systemctl --user import-environment PATH HOMEBREW_PREFIX HOMEBREW_CELLAR HOMEBREW_REPOSITORY >/dev/null 2>&1 || true
+        systemctl --user set-environment \
+            "HOMEBREW_PREFIX=${BREW_PREFIX}" \
+            "HOMEBREW_CELLAR=${BREW_PREFIX}/Cellar" \
+            "HOMEBREW_REPOSITORY=${BREW_PREFIX}/Homebrew" >/dev/null 2>&1 || true
+
+        if [ -n "$DETECTED_CC" ]; then
+            systemctl --user set-environment "CC=${DETECTED_CC}" >/dev/null 2>&1 || true
+            case "$ARCH" in
+                x86_64)
+                    systemctl --user set-environment "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=${DETECTED_CC}" >/dev/null 2>&1 || true
+                    ;;
+                aarch64)
+                    systemctl --user set-environment "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=${DETECTED_CC}" >/dev/null 2>&1 || true
+                    ;;
+            esac
+        fi
+        if [ -n "$DETECTED_CXX" ]; then
+            systemctl --user set-environment "CXX=${DETECTED_CXX}" >/dev/null 2>&1 || true
+        fi
+
+        systemd_path=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^PATH=//p' | head -n 1 || true)
+        case "$systemd_path" in
+            "")
+                ;;
+            "\$'"* | "'"* | "\""*)
+                printf "%b\n" "${YELLOW}Skipping live systemd PATH update: existing PATH is shell-quoted.${RC}"
+                ;;
+            *)
+                updated_path="$systemd_path"
+                for _dir in "${HOME}/.local/bin" "${BREW_PREFIX}/sbin" "${BREW_PREFIX}/bin"; do
+                    case ":$updated_path:" in
+                        *:"$_dir":*) ;;
+                        *) updated_path="${_dir}:${updated_path}" ;;
+                    esac
+                done
+                unset _dir
+                if [ "$updated_path" != "$systemd_path" ]; then
+                    systemctl --user set-environment "PATH=${updated_path}" >/dev/null 2>&1 || true
+                fi
+                ;;
+        esac
     fi
 }
 

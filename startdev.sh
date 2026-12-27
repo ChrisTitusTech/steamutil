@@ -18,7 +18,7 @@ get_latest_release() {
 }
 
 redirect_to_latest_pre_release() {
-    latest_release=$(get_latest_release)
+    latest_release=$(get_latest_release || true)
     if [ -n "$latest_release" ]; then
         url="https://github.com/ChrisTitusTech/steamutil/releases/download/$latest_release/steamutil"
     else
@@ -35,7 +35,7 @@ check() {
     message=$2
 
     if [ "$exit_code" -ne 0 ]; then
-        printf "%b\n" "${RED}ERROR: $message${RC}"
+        printf "%b\n" "${RED}ERROR: $message${RC}" >&2
         exit 1
     fi
 }
@@ -43,7 +43,7 @@ check() {
 addArch() {
     case "${arch}" in
         x86_64) ;;
-        *) url="${url}-${arch}" ;;
+        *) check 1 "Prebuilt releases are currently published for x86_64 only." ;;
     esac
 }
 
@@ -60,6 +60,9 @@ redirect_to_latest_pre_release
 
 TMPFILE=$(mktemp)
 check $? "Creating the temporary file"
+trap 'rm -f "$TMPFILE"' EXIT
+trap 'rm -f "$TMPFILE"; exit 130' INT
+trap 'rm -f "$TMPFILE"; exit 143' TERM
 
 printf "%b\n" "Downloading steamutil from $url"
 curl -fsL "$url" -o "$TMPFILE"

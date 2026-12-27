@@ -23,11 +23,23 @@ readMenuChoice() {
 }
 
 command_exists() {
-    for cmd in "$@"; do
-        PATH="$HOME/.local/share/flatpak/exports/bin:/var/lib/flatpak/exports/bin:$HOME/.local/bin:$PATH"
-        export PATH
-        command -v "$cmd" >/dev/null 2>&1 || return 1
+    for _steamutil_dir in "${HOME:+$HOME/.local/share/flatpak/exports/bin}" "/var/lib/flatpak/exports/bin" "${HOME:+$HOME/.local/bin}"; do
+        [ -n "$_steamutil_dir" ] || continue
+        case ":$PATH:" in
+            *:"$_steamutil_dir":*) ;;
+            *) PATH="${PATH:+$PATH:}${_steamutil_dir}" ;;
+        esac
     done
+    unset _steamutil_dir
+    export PATH
+
+    for _steamutil_cmd in "$@"; do
+        command -v "$_steamutil_cmd" >/dev/null 2>&1 || {
+            unset _steamutil_cmd
+            return 1
+        }
+    done
+    unset _steamutil_cmd
     return 0
 }
 
