@@ -1,0 +1,84 @@
+name: Bug Report
+description: Report a bug or issue with Steamutil on Steam Deck or SteamOS.
+title: "[Bug]: "
+labels: ["type: bug"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Share your SteamOS details below so we can reproduce it.
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Steam Deck LCD
+        - Steam Deck OLED
+        - Other SteamOS / Holo device
+        - Other Linux (non-SteamOS)
+    validations:
+      required: true
+  - type: input
+    id: steamos-version
+    attributes:
+      label: SteamOS Version
+      description: Found in Settings > System or via `cat /etc/os-release`.
+      placeholder: e.g. 3.9.10
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: Where did you run Steamutil?
+      options:
+        - Desktop Mode (Konsole)
+        - SSH
+        - Game Mode
+        - Other terminal
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Steamutil Version or Commit
+      description: Shown below the logo or via `git rev-parse --short HEAD`.
+      placeholder: e.g. v0.1.0 or c993472
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and which script or tab was affected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run ./start.sh
+        2. Open tab '...'
+        3. Run '...'
+        4. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots
+      description: Press `l` after a script finishes in Steamutil to save its output log. Use triple backticks for logs.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues for duplicates.
+          required: true

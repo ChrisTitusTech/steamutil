@@ -4,6 +4,12 @@ permissions:
   contents: read
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - 'core/tabs/**/*.sh'
+      - 'start.sh'
+      - 'startdev.sh'
   pull_request:
     paths:
       - 'core/tabs/**/*.sh'

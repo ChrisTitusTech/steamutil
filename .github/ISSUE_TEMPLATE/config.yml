@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Catalog walkthrough
+    url: https://github.com/ChrisTitusTech/steamutil/blob/main/docs/walkthrough.md
+    about: Browse all scripts currently included in Steamutil.
+  - name: Contributing guide
+    url: https://github.com/ChrisTitusTech/steamutil/blob/main/.github/CONTRIBUTING.md
+    about: Learn how to add your own SteamOS scripts and run local checks.

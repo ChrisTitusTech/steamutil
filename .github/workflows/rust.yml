@@ -4,6 +4,14 @@ permissions:
   contents: read
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - '**/*.rs'
+      - '**/Cargo.toml'
+      - 'Cargo.lock'
+      - 'core/tabs/**'
+      - 'docs/walkthrough.md'
   pull_request:
     branches: ["main"]
     paths:
@@ -11,6 +19,8 @@ on:
       - '**/Cargo.toml'
       - 'Cargo.lock'
       - 'core/tabs/**'
+      - 'docs/walkthrough.md'
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
@@ -49,3 +59,8 @@ jobs:
 
       - name: Run cargo fmt
         run: cargo fmt --all --check
+
+      - name: Check catalog walkthrough is up to date
+        run: |
+          cargo xtask docgen
+          git diff --exit-code docs/walkthrough.md
