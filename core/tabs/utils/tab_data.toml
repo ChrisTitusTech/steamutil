@@ -1,0 +1,10 @@
+name = "Utilities"
+data = []
+
+# Add your SteamOS utility scripts in this directory and register them below.
+#
+# [[data]]
+# name = "Example Utility"
+# description = "Run a SteamOS maintenance or desktop utility."
+# script = "example-util.sh"
+# task_list = "FM"

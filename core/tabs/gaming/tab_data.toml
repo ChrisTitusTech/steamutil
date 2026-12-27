@@ -1,0 +1,13 @@
+name = "Gaming"
+data = []
+
+# Add your Steam Deck / SteamOS gaming scripts in this directory and register them below.
+#
+# [[data]]
+# name = "Emulators"
+#
+# [[data.entries]]
+# name = "Example Emulator"
+# description = "Install or configure an emulator for SteamOS."
+# script = "emulators/example.sh"
+# task_list = "FI"

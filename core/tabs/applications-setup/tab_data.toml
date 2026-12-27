@@ -1,0 +1,10 @@
+name = "Applications Setup"
+data = []
+
+# Add your SteamOS application setup scripts in this directory and register them below.
+#
+# [[data]]
+# name = "Example Flatpak App"
+# description = "Install an application via Flatpak on SteamOS."
+# script = "example-app.sh"
+# task_list = "FI"

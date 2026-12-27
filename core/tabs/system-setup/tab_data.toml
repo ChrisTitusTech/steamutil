@@ -1,0 +1,20 @@
+name = "System Setup"
+
+[[data]]
+name = "SteamOS System Info"
+description = "Read-only diagnostics for Steam Deck / SteamOS: shows OS version, variant, architecture, read-only rootfs status, Flatpak remotes, and storage usage. Use this script as a template for adding your own SteamOS setups."
+script = "steamos-info.sh"
+task_list = ""
+
+# Example entry template (uncomment and customize when adding scripts):
+# [[data]]
+# name = "My SteamOS Setup"
+# description = "Describe what this script configures on SteamOS."
+# script = "my-setup.sh"
+# task_list = "FM"
+# multi_select = true
+#
+# [[data.preconditions]]
+# matches = true
+# data = { containing_file = "/etc/os-release" }
+# values = ["ID=steamos"]

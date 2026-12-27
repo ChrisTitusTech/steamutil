@@ -1,0 +1,22 @@
+name: Script Checks
+
+on:
+  pull_request:
+    paths:
+      - '**/*.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Run ShellCheck
+        run: |
+          find . -type f -name '*.sh' -print0 | xargs -0 shellcheck

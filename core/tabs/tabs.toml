@@ -1,0 +1,6 @@
+directories = [
+    "system-setup",
+    "applications-setup",
+    "gaming",
+    "utils"
+]

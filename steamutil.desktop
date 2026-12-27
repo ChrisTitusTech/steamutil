@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Steamutil
+Comment=SteamOS and Steam Deck toolbox designed to simplify everyday setups and tweaks
+Exec=sh -c '/usr/bin/steamutil || $HOME/.cargo/bin/steamutil || $HOME/.local/bin/steamutil || steamutil'
+Icon=utilities-terminal
+Type=Application
+Terminal=true
+Categories=Utility;

@@ -1,0 +1,20 @@
+passwd: Set a password for the deck user before running privileged sudo scripts on SteamOS.
+steamos-readonly status: Check whether the SteamOS root filesystem is currently read-only.
+flatpak list: Show all Flatpak applications installed on your Steam Deck.
+flatpak update: Update all installed Flatpak apps and runtimes from Flathub.
+Files under /home/deck survive SteamOS system updates; rootfs pacman changes are wiped on OS upgrades.
+systemctl --user status: Inspect user-level systemd services that persist across SteamOS updates.
+Press 'p' on any script in Steamutil to inspect its exact source code before running it.
+Press '/' in Steamutil to search across all tabs and categories.
+Press 'v' to enter Multi-Select mode and queue multiple SteamOS setup scripts at once.
+Press 't' to cycle through Steamutil color themes in a truecolor terminal.
+Press 'l' after a script finishes to save its full terminal output to a log file.
+distrobox: Run full Linux containers on SteamOS without modifying the read-only root filesystem.
+steamutil -s: Bypass the minimum terminal size check when running in a small Konsole window.
+steamutil -c config.toml: Automate repeatable Steam Deck setups using a TOML configuration file.
+df -h /home: Check remaining storage space on your Steam Deck internal drive.
+journalctl -b -p err: View error messages from the current SteamOS boot.
+nmcli device wifi list: Scan nearby Wi-Fi networks directly from the terminal.
+bluetoothctl: Manage Bluetooth controllers, headsets, and keyboards from the command line.
+lsblk -f: List internal NVMe and microSD storage partitions and filesystems.
+konsole: Default terminal emulator in SteamOS Desktop Mode.

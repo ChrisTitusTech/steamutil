@@ -1,0 +1,30 @@
+name: Check for bashisms
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - 'core/tabs/**/*.sh'
+      - 'start.sh'
+      - 'startdev.sh'
+  workflow_dispatch:
+
+jobs:
+  check-bashisms:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install devscripts
+        run: sudo apt-get update && sudo apt-get install -y devscripts
+
+      - name: Check POSIX shell scripts for bashisms
+        run: |
+          sh_files=$(grep -rl '^#!/bin/sh' core/tabs start.sh startdev.sh 2>/dev/null || true)
+          if [ -n "$sh_files" ]; then
+            # shellcheck disable=SC2086
+            checkbashisms $sh_files
+          fi

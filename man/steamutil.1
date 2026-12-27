@@ -1,0 +1,72 @@
+.\" manpage for Steamutil
+.TH "steamutil" "1" "December 2026" "Steamutil" "Steamutil Manual"
+
+.SH NAME
+steamutil \- Chris Titus Tech's SteamOS Toolbox
+
+.SH SYNOPSIS
+\fBsteamutil [OPTIONS]\fR
+
+.SH DESCRIPTION
+Steamutil is a terminal-based SteamOS and Steam Deck toolbox built on the Linutil architecture.
+.br
+It embeds a curated catalog of SteamOS-specific shell scripts into a single self-contained Rust binary, providing previews, confirmation prompts, and live PTY execution.
+
+.SH OPTIONS
+.TP
+\fB\-c\fR, \fB\-\-config\fR \fI<path>\fR
+Path to the configuration file.
+
+.TP
+\fB\-t\fR, \fB\-\-theme\fR \fI<theme>\fR
+Set the theme to use in the TUI.
+.br
+Possible values:
+\fIdefault\fR,
+\fIcompatible\fR,
+\fInord\fR,
+\fItokyo-night\fR,
+\fIone-dark\fR,
+\fImonochrome\fR,
+\fIlucent-orng\fR,
+\fIgithub\fR,
+\fImaterial\fR,
+\fIflexoki\fR.
+.br
+Defaults to \fIdefault\fR.
+
+.TP
+\fB\-y\fR, \fB\-\-skip\-confirmation\fR
+Skip confirmation prompt before executing commands.
+
+.TP
+\fB\-u\fR, \fB\-\-override\-validation\fR
+Show all available options, disregarding compatibility checks (\fBUNSAFE\fR).
+
+.TP
+\fB\-s\fR, \fB\-\-size\-bypass\fR
+Bypass the terminal size limit.
+
+.TP
+\fB\-m\fR, \fB\-\-mouse\fR
+Enable mouse interaction.
+
+.TP
+\fB\-r\fR, \fB\-\-bypass\-root\fR
+Bypass root user check.
+
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help.
+
+.SH SUPPORT
+https://github.com/ChrisTitusTech/steamutil
+
+.SH REPORTING BUGS
+https://github.com/ChrisTitusTech/steamutil/issues
+
+.SH COPYRIGHT
+Copyright (c) 2026 Chris Titus.
+.br
+MIT License.
+https://opensource.org/license/MIT
