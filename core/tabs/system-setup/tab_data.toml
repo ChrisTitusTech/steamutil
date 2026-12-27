@@ -1,6 +1,12 @@
 name = "System Setup"
 
 [[data]]
+name = "Dev Tools and Build Environment Setup"
+description = "Install Homebrew, core user-space build tools (gcc, make, cmake, pkgconf), and uv on SteamOS, and configure default boot and shell PATH so they persist across SteamOS updates."
+script = "dev-tools-setup.sh"
+task_list = "I FM"
+
+[[data]]
 name = "SteamOS System Info"
 description = "Read-only diagnostics for Steam Deck / SteamOS: shows OS version, variant, architecture, read-only rootfs status, Flatpak remotes, and storage usage. Use this script as a template for adding your own SteamOS setups."
 script = "steamos-info.sh"

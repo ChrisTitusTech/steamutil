@@ -6,6 +6,7 @@ Every script in Steamutil, grouped by tab and category, with a short description
 
 ## System Setup
 
+- **Dev Tools and Build Environment Setup**: Install Homebrew, core user-space build tools (gcc, make, cmake, pkgconf), and uv on SteamOS, and configure default boot and shell PATH so they persist across SteamOS updates.
 - **SteamOS System Info**: Read-only diagnostics for Steam Deck / SteamOS: shows OS version, variant, architecture, read-only rootfs status, Flatpak remotes, and storage usage. Use this script as a template for adding your own SteamOS setups.
 
 ## Applications Setup
